@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LdXiter</title>
+    <link rel="stylesheet" href="style.css"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Utility class to hide content */
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- FOV Circle Styles --- */
+        #fov-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* Center the circle */
+            border: 2px solid var(--primary-blue);
+            border-radius: 50%;
+            pointer-events: none; /* Allows clicks to pass through */
+            z-index: 99; /* Always on top */
+            box-shadow: 0 0 15px var(--primary-glow);
+            transition: opacity 0.2s ease-in-out;
+            opacity: 0; /* Hidden by default */
+        }
+        
+        /* --- Info Tab Customization Styles --- */
+        .color-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(40, 40, 45, 0.6);
+            padding: 15px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: white;
+        }
+        
+        .color-control input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 50px;
+            height: 30px;
+            cursor: pointer;
+            padding: 0;
+            background: transparent;
+        }
+
+        .color-control input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        .color-control input[type="color"]::-webkit-color-swatch {
+            border: 2px solid var(--primary-blue);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="rain-container">
+        <i style="--speed: 10; --pos: 10;"></i>
+        <i style="--speed: 15; --pos: 30;"></i>
+        <i style="--speed: 8; --pos: 60;"></i>
+        <i style="--speed: 12; --pos: 85;"></i>
+        <i style="--speed: 18; --pos: 20;"></i>
+        <i style="--speed: 9; --pos: 50;"></i>
+        <i style="--speed: 24; --pos: 90;"></i>
+        <i style="--speed: 13; --pos: 5;"></i>
+        <i style="--speed: 11; --pos: 40;"></i>
+        <i style="--speed: 20; --pos: 75;"></i>
+    </div>
+
+    <div id="fov-circle"></div>
+
+    <div class="card">
+        
+        <div class="sidebar">
+            <button class="nav-btn active" id="btn-precision" onclick="openTab('precision')">
+                <i class="fa-solid fa-crosshairs"></i>
+                <span>Precision</span>
+            </button>
+            
+            <button class="nav-btn" id="btn-perform" onclick="openTab('perform')">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span>perfom</span>
+            </button>
+            
+            <button class="nav-btn" id="btn-info" onclick="openTab('info')">
+                <i class="fa-solid fa-info-circle"></i>
+                <span>Info</span>
+            </button>
+        </div>
+
+        <div class="main-content">
+            <h1 class="title">LdXiter</h1>
+
+            <div id="tab-precision" class="options-container">
+                <div class="grid-row">
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        Ativar precision
+                    </label>
+
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        NoRecoil
+                    </label>
+                </div>
+
+                <div class="grid-row">
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        Aumentar precisão
+                    </label>
+
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        Ignorar derrubados
+                    </label>
+                </div>
+
+                <div class="control-box">
+                    <div class="slider-label">fov: [ <span id="fovValue" style="color: var(--primary-blue)">0</span> ]</div>
+                    <input type="range" min="0" max="360" value="0" class="slider" id="fovSlider">
+                </div>
+
+                <div class="control-box dropdown-box">
+                    <select class="dropdown">
+                        <option>Cabeça</option>
+                        <option>Tronco</option>
+                        <option>Pés</option>
+                    </select>
+                </div>
+
+                <button class="inject-btn" id="injectBtn">INJETAR</button>
+            </div>
+
+            <div id="tab-perform" class="options-container hidden">
+                <div class="grid-row">
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        120 FPS
+                    </label>
+
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        144 HZ
+                    </label>
+                </div>
+
+                <div class="grid-row">
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        Otimização
+                    </label>
+
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        Remover lag
+                    </label>
+                </div>
+            </div>
+            
+            <div id="tab-info" class="options-container hidden">
+                <div class="color-control">
+                    <span>Mudar Cor Principal do Tema:</span>
+                    <input type="color" id="colorPicker" value="#3399ff">
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Get the root element to modify CSS variables
+        const root = document.documentElement;
+        
+        // --- Element Selectors ---
+        const slider = document.getElementById('fovSlider');
+        const output = document.getElementById('fovValue');
+        const fovCircle = document.getElementById('fov-circle');
+        const injectButton = document.getElementById('injectBtn');
+        const colorPicker = document.getElementById('colorPicker'); // NEW
+
+        // Helper function to convert Hex color to RGBA for the glow effect
+        function hexToRgba(hex, alpha) {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        // --- 0. Theme Color Logic (NEW) ---
+        if (colorPicker) {
+            colorPicker.addEventListener('input', function() {
+                const newColor = this.value;
+                const newGlow = hexToRgba(newColor, 0.6); // Generate glow color with 0.6 opacity
+
+                // 1. Update the primary color variable
+                root.style.setProperty('--primary-blue', newColor);
+                
+                // 2. Update the primary glow variable
+                root.style.setProperty('--primary-glow', newGlow);
+            });
+        }
+
+
+        // --- 1. FOV Slider & Circle Logic ---
+        function updateFovCircle() {
+            const fovValue = parseInt(slider.value);
+            output.innerHTML = fovValue;
+            
+            // Map the 0-360 range to a visible pixel size (e.g., 50px to 500px)
+            const minSize = 50;
+            const maxSize = 500;
+            const size = minSize + (fovValue / 360) * (maxSize - minSize);
+            
+            fovCircle.style.width = `${size}px`;
+            fovCircle.style.height = `${size}px`;
+        }
+
+        if(slider && output && fovCircle) {
+            updateFovCircle(); 
+            slider.addEventListener('input', updateFovCircle);
+            
+            // Show circle when the user starts interacting with the slider
+            slider.addEventListener('mousedown', () => fovCircle.style.opacity = '1');
+            slider.addEventListener('touchstart', () => fovCircle.style.opacity = '1');
+            
+            // Hide circle when the user stops interacting with the slider
+            slider.addEventListener('mouseup', () => fovCircle.style.opacity = '0');
+            slider.addEventListener('touchend', () => fovCircle.style.opacity = '0');
+        }
+        
+        // --- 2. Tab Switching Logic ---
+        function openTab(tabName) {
+            // Hide all tab contents
+            document.getElementById('tab-precision').classList.add('hidden');
+            document.getElementById('tab-perform').classList.add('hidden');
+            document.getElementById('tab-info').classList.add('hidden');
+
+            // Remove 'active' class from all buttons
+            document.getElementById('btn-precision').classList.remove('active');
+            document.getElementById('btn-perform').classList.remove('active');
+            document.getElementById('btn-info').classList.remove('active');
+            
+            // Show the selected tab and activate the button
+            const tabId = `tab-${tabName}`;
+            const btnId = `btn-${tabName}`;
+            
+            if(document.getElementById(tabId)) {
+                document.getElementById(tabId).classList.remove('hidden');
+            }
+            if(document.getElementById(btnId)) {
+                document.getElementById(btnId).classList.add('active');
+            }
+        }
+        
+        // --- 3. Inject Button Logic ---
+        if (injectButton) {
+            injectButton.addEventListener('click', function() {
+                try {
+                    if (typeof open_app === 'function') {
+                        open_app({ app_name: 'Free Fire' });
+                        alert('Tentando abrir Free Fire...');
+                    } else {
+                        alert('injetado com sucesso');
+                    }
+                } catch (e) {
+                    alert('.');
+                }
+            });
+        }
+    </script>
+
+</body>
+</html>
